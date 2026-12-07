@@ -1,0 +1,35 @@
+name: Nightly dice roll
+
+on:
+  schedule:
+    - cron: "25 5 * * *" # every day at 05:25 London time
+      timezone: "Europe/London"
+  workflow_dispatch: # allow manual runs from the Actions tab
+
+jobs:
+  roll:
+    runs-on: ubuntu-latest
+    outputs:
+      d1: ${{ steps.roll.outputs.d1 }}
+      d2: ${{ steps.roll.outputs.d2 }}
+      total: ${{ steps.roll.outputs.total }}
+    steps:
+      - name: Roll two dice
+        id: roll
+        run: |
+          d1=$(shuf -i 1-6 -n 1 --random-source=/dev/urandom)
+          d2=$(shuf -i 1-6 -n 1 --random-source=/dev/urandom)
+          total=$((d1 + d2))
+          echo "d1=$d1" >> "$GITHUB_OUTPUT"
+          echo "d2=$d2" >> "$GITHUB_OUTPUT"
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Dice roll::Rolled $d1 and $d2 (total $total)"
+          echo "## 🎲 $d1 + $d2 = $total" >> "$GITHUB_STEP_SUMMARY"
+
+  # Exists only so the result shows up as a job name in the run notification email.
+  report:
+    needs: roll
+    name: "Rolled ${{ needs.roll.outputs.d1 }} and ${{ needs.roll.outputs.d2 }} (total ${{ needs.roll.outputs.total }})"
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Rolled ${{ needs.roll.outputs.d1 }} and ${{ needs.roll.outputs.d2 }}"

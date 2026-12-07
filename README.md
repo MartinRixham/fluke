@@ -1,2 +1,2 @@
 # fluke
-A daily dice role.
+A daily dice roll.
