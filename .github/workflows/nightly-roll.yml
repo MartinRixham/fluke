@@ -9,10 +9,6 @@ on:
 jobs:
   roll:
     runs-on: ubuntu-latest
-    outputs:
-      d1: ${{ steps.roll.outputs.d1 }}
-      d2: ${{ steps.roll.outputs.d2 }}
-      total: ${{ steps.roll.outputs.total }}
     steps:
       - name: Roll two dice
         id: roll
@@ -23,13 +19,23 @@ jobs:
           echo "d1=$d1" >> "$GITHUB_OUTPUT"
           echo "d2=$d2" >> "$GITHUB_OUTPUT"
           echo "total=$total" >> "$GITHUB_OUTPUT"
-          echo "::notice title=Dice roll::Rolled $d1 and $d2 (total $total)"
+          echo "date=$(TZ=Europe/London date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
           echo "## 🎲 $d1 + $d2 = $total" >> "$GITHUB_STEP_SUMMARY"
 
-  # Exists only so the result shows up as a job name in the run notification email.
-  report:
-    needs: roll
-    name: "Rolled ${{ needs.roll.outputs.d1 }} and ${{ needs.roll.outputs.d2 }} (total ${{ needs.roll.outputs.total }})"
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Rolled ${{ needs.roll.outputs.d1 }} and ${{ needs.roll.outputs.d2 }}"
+      - name: Email the result
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_SERVER }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          secure: true
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          from: Fluke <${{ secrets.SMTP_USERNAME }}>
+          to: ${{ secrets.MAIL_TO }}
+          subject: "🎲 Fluke ${{ steps.roll.outputs.date }}: ${{ steps.roll.outputs.d1 }} + ${{ steps.roll.outputs.d2 }} = ${{ steps.roll.outputs.total }}"
+          body: |
+            Today's dice roll:
+
+              Die 1: ${{ steps.roll.outputs.d1 }}
+              Die 2: ${{ steps.roll.outputs.d2 }}
+              Total: ${{ steps.roll.outputs.total }}
