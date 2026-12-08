@@ -32,7 +32,7 @@ jobs:
           password: ${{ secrets.SMTP_PASSWORD }}
           from: Fluke <${{ secrets.SMTP_USERNAME }}>
           to: ${{ secrets.MAIL_TO }}
-          subject: "🎲 Fluke ${{ steps.roll.outputs.date }}: ${{ steps.roll.outputs.d1 }} + ${{ steps.roll.outputs.d2 }} = ${{ steps.roll.outputs.total }}"
+          subject: "🎲 ${{ steps.roll.outputs.date }}: ${{ steps.roll.outputs.d1 }} + ${{ steps.roll.outputs.d2 }} = ${{ steps.roll.outputs.total }}"
           body: |
             Today's dice roll:
 
